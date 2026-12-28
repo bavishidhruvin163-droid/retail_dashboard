@@ -1,0 +1,23 @@
+sku,product_name,category,current_stock,reorder_threshold,supplier
+SKU-E001,Wireless Earbuds,Electronics,30,10,TechWorld Distributors
+SKU-E002,Bluetooth Speaker,Electronics,43,10,TechWorld Distributors
+SKU-E003,USB-C Charger 20W,Electronics,38,10,TechWorld Distributors
+SKU-E004,Power Bank 10000mAh,Electronics,54,10,TechWorld Distributors
+SKU-E005,Smart Watch,Electronics,3,10,TechWorld Distributors
+SKU-G001,Basmati Rice 5kg,Grocery,18,20,FreshFarm Supplies
+SKU-G002,Sunflower Oil 1L,Grocery,0,20,FreshFarm Supplies
+SKU-G003,Toor Dal 1kg,Grocery,66,20,FreshFarm Supplies
+SKU-G004,Green Tea 100 bags,Grocery,78,20,FreshFarm Supplies
+SKU-G005,Breakfast Cereal 500g,Grocery,118,20,FreshFarm Supplies
+SKU-C001,Men's Cotton T-Shirt,Clothing,34,10,StyleHub Textiles
+SKU-C002,Women's Kurti,Clothing,36,10,StyleHub Textiles
+SKU-C003,Denim Jeans,Clothing,6,10,StyleHub Textiles
+SKU-C004,Sports Socks (3 pack),Clothing,56,10,StyleHub Textiles
+SKU-H001,Non-stick Frying Pan,Home & Kitchen,33,10,HomeNeeds Traders
+SKU-H002,Steel Water Bottle 1L,Home & Kitchen,42,10,HomeNeeds Traders
+SKU-H003,LED Desk Lamp,Home & Kitchen,4,10,HomeNeeds Traders
+SKU-H004,Bedsheet Double,Home & Kitchen,45,10,HomeNeeds Traders
+SKU-P001,Shampoo 340ml,Personal Care,101,20,CareWell Pvt Ltd
+SKU-P002,Face Wash 100ml,Personal Care,12,20,CareWell Pvt Ltd
+SKU-P003,Toothpaste 150g,Personal Care,70,20,CareWell Pvt Ltd
+SKU-P004,Electric Trimmer,Personal Care,114,20,CareWell Pvt Ltd

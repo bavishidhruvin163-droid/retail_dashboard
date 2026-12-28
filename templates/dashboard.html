@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Sales Dashboard{% endblock %}
+{% block content %}
+
+<!-- Filters (Module 5) -->
+<form method="GET" class="card shadow-sm mb-4">
+    <div class="card-body row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">From</label>
+            <input type="date" name="start_date" value="{{ filters.start_date }}" min="{{ min_date }}" max="{{ max_date }}" class="form-control">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">To</label>
+            <input type="date" name="end_date" value="{{ filters.end_date }}" min="{{ min_date }}" max="{{ max_date }}" class="form-control">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Category</label>
+            <select name="category" class="form-select">
+                <option>All</option>
+                {% for c in categories %}
+                    <option {% if c == filters.category %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Store</label>
+            <select name="store" class="form-select">
+                <option>All</option>
+                {% for s in stores %}
+                    <option {% if s == filters.store %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button class="btn btn-primary w-100">Apply</button>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+
+{% if no_data %}
+    <div class="alert alert-info">No sales found for these filters.</div>
+{% else %}
+
+<!-- KPI cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md"><div class="card kpi shadow-sm"><div class="card-body">
+        <div class="kpi-label">Total Revenue</div>
+        <div class="kpi-value">₹{{ "{:,.0f}".format(kpis.total_revenue) }}</div>
+    </div></div></div>
+    <div class="col-md"><div class="card kpi shadow-sm"><div class="card-body">
+        <div class="kpi-label">Total Profit</div>
+        <div class="kpi-value">₹{{ "{:,.0f}".format(kpis.total_profit) }}</div>
+    </div></div></div>
+    <div class="col-md"><div class="card kpi shadow-sm"><div class="card-body">
+        <div class="kpi-label">Profit Margin</div>
+        <div class="kpi-value">{{ kpis.profit_margin }}%</div>
+    </div></div></div>
+    <div class="col-md"><div class="card kpi shadow-sm"><div class="card-body">
+        <div class="kpi-label">Orders</div>
+        <div class="kpi-value">{{ "{:,}".format(kpis.total_orders) }}</div>
+        <div class="small text-muted">{{ "{:,}".format(kpis.units_sold) }} units sold</div>
+    </div></div></div>
+    <div class="col-md"><a href="{{ url_for('inventory', status='Low Stock') }}" class="text-decoration-none">
+        <div class="card kpi kpi-alert shadow-sm"><div class="card-body">
+        <div class="kpi-label">Low / Out of Stock</div>
+        <div class="kpi-value">{{ stock_summary.low_stock + stock_summary.out_of_stock }}</div>
+        <div class="small">of {{ stock_summary.total_items }} items &rarr;</div>
+    </div></div></a></div>
+</div>
+
+<!-- Charts (Module 6) -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <h6>Daily Revenue &amp; Profit</h6>
+            <canvas id="dailyChart" height="110"></canvas>
+        </div></div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <h6>Revenue by Category</h6>
+            <canvas id="categoryChart"></canvas>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <h6>Profit Margin % by Category</h6>
+            <canvas id="marginChart" height="200"></canvas>
+        </div></div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <h6>Top 10 SKUs by Revenue</h6>
+            <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle">
+                <thead><tr><th>#</th><th>SKU</th><th>Product</th><th class="text-end">Units</th>
+                    <th class="text-end">Revenue</th><th class="text-end">Profit</th><th class="text-end">Margin</th></tr></thead>
+                <tbody>
+                {% for item in top_skus %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><code>{{ item.sku }}</code></td>
+                        <td>{{ item.product_name }}</td>
+                        <td class="text-end">{{ "{:,}".format(item.quantity|int) }}</td>
+                        <td class="text-end">₹{{ "{:,.0f}".format(item.revenue) }}</td>
+                        <td class="text-end">₹{{ "{:,.0f}".format(item.profit) }}</td>
+                        <td class="text-end">{{ item.margin }}%</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        </div></div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if not no_data %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script>
+    // Data sent from Flask
+    const daily = {{ daily | tojson }};
+    const category = {{ category_summary | tojson }};
+    const colors = ["#2a6fdb", "#e8833a", "#2fa572", "#c4458f", "#8a63d2", "#d4a72c", "#3aa6b9"];
+
+    new Chart(document.getElementById("dailyChart"), {
+        type: "line",
+        data: {
+            labels: daily.labels,
+            datasets: [
+                {label: "Revenue (₹)", data: daily.revenue, borderColor: "#2a6fdb", backgroundColor: "rgba(42,111,219,0.1)", fill: true, tension: 0.3, pointRadius: 0},
+                {label: "Profit (₹)", data: daily.profit, borderColor: "#2fa572", tension: 0.3, pointRadius: 0}
+            ]
+        },
+        options: {interaction: {mode: "index", intersect: false}}
+    });
+
+    new Chart(document.getElementById("categoryChart"), {
+        type: "doughnut",
+        data: {labels: category.labels, datasets: [{data: category.revenue, backgroundColor: colors}]},
+        options: {plugins: {legend: {position: "bottom"}}}
+    });
+
+    new Chart(document.getElementById("marginChart"), {
+        type: "bar",
+        data: {labels: category.labels, datasets: [{label: "Margin %", data: category.margin, backgroundColor: colors}]},
+        options: {indexAxis: "y", plugins: {legend: {display: false}}}
+    });
+</script>
+{% endif %}
+{% endblock %}

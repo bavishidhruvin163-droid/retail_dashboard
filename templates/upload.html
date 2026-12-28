@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Upload Data{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h4 class="mb-1">Upload Data</h4>
+                <p class="text-muted">Upload your sales and inventory CSV files to update the dashboard.</p>
+                {% if on_vercel %}
+                <div class="alert alert-warning small">
+                    This is a public demo. Uploaded files are temporary, may be visible to other visitors,
+                    and are replaced by the sample data when the server restarts. Maximum upload size is about 4 MB.
+                </div>
+                {% endif %}
+
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Sales CSV</label>
+                        <input type="file" name="sales_file" accept=".csv" class="form-control" required>
+                        <div class="form-text">Columns: date, order_id, sku, product_name, category, store, quantity, unit_price, unit_cost</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Inventory CSV</label>
+                        <input type="file" name="inventory_file" accept=".csv" class="form-control" required>
+                        <div class="form-text">Columns: sku, product_name, category, current_stock, reorder_threshold (optional), supplier</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Upload &amp; Analyze</button>
+                </form>
+
+                <hr>
+                <p class="mb-2">No data yet? Try the dashboard with sample data:</p>
+                <a href="{{ url_for('load_sample') }}" class="btn btn-outline-secondary">Load Sample Data</a>
+                {% if has_data %}
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-link">Go to current dashboard</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

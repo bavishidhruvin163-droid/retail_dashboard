@@ -1,0 +1,36 @@
+body {
+    background: #f4f6f9;
+}
+
+.card {
+    border: none;
+    border-radius: 10px;
+}
+
+.kpi .kpi-label {
+    font-size: 0.85rem;
+    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.kpi .kpi-value {
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: #212529;
+}
+
+.kpi-alert {
+    background: #fff4f2;
+    border-left: 4px solid #dc3545;
+}
+
+.kpi-alert .kpi-value,
+.kpi-alert .small {
+    color: #dc3545;
+}
+
+h6 {
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
